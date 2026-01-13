@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>转盘小游戏</title>
+    <style>
+        body { text-align: center; font-family: "微软雅黑", sans-serif; background: #f0f0f0; }
+        canvas { background: #fff; display: block; margin: 20px auto; border-radius: 50%; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h2>转盘小游戏</h2>
+<canvas id="wheel" width="400" height="400"></canvas>
+<button id="spinBtn">开始抽奖</button>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const width = canvas.width;
+const height = canvas.height;
+const cx = width / 2;
+const cy = height / 2;
+const radius = width / 2 - 20;
+
+const prizes = ["带我吃饭", "给我100元", "十根烤肠", "电影票", "一杯奶茶", "520红包", "再来一次", "谢谢参与"];
+const colors = ["#FFC0CB", "#00FFFF"]; // 轮流填色
+
+let angle = 0;   // 当前旋转角度
+let speed = 0;   // 当前旋转速度
+let isSpinning = false;
+
+// 绘制转盘
+function drawWheel() {
+    ctx.clearRect(0, 0, width, height);
+
+    const perAngle = 2 * Math.PI / prizes.length;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    // 画扇形和文字
+    for (let i = 0; i < prizes.length; i++) {
+        // 扇形
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.fillStyle = colors[i % 2];
+        ctx.arc(0, 0, radius, i * perAngle, (i + 1) * perAngle);
+        ctx.fill();
+        ctx.stroke();
+
+        // 文字
+        ctx.save();
+        const textAngle = i * perAngle + perAngle / 2;
+        ctx.rotate(textAngle);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#000";
+        ctx.font = "16px 微软雅黑";
+        ctx.fillText(prizes[i], radius * 0.6, 0);
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+    // 指针
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, cy - radius - 10);
+    ctx.lineTo(cx + 10, cy - radius - 10);
+    ctx.lineTo(cx, cy - radius + 20);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// 更新动画
+function update() {
+    if (isSpinning) {
+        angle += speed;
+        speed *= 0.98;
+        if (speed < 0.002) {
+            isSpinning = false;
+            showResult();
+        }
+    }
+    drawWheel();
+    requestAnimationFrame(update);
+}
+
+// 显示结果
+function showResult() {
+    const perAngle = 2 * Math.PI / prizes.length;
+    const pointerAngle = -Math.PI / 2; // 指针在上方
+    const realAngle = (pointerAngle - angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    const index = Math.floor(realAngle / perAngle);
+    alert("抽中：" + prizes[index]);
+}
+
+// 点击旋转
+document.getElementById("spinBtn").addEventListener("click", () => {
+    if (!isSpinning) {
+        speed = 0.3 + Math.random() * 0.3; // 初速度
+        isSpinning = true;
+    }
+});
+
+// 开始动画
+update();
+</script>
+
+</body>
+</html>
